@@ -54,6 +54,13 @@ const VIEW_MODES: Array<{ mode: ViewMode; key: 'map' | 'list' | 'timeline'; Icon
 ];
 
 
+// GeoJSON names that differ from the `country_en` the API returns; without
+// this the country is silently left unshaded.
+const MAP_NAME_ALIASES: Record<string, string> = {
+  "Hong Kong S.A.R.": "Hong Kong",
+  "Macao S.A.R": "Macao",
+};
+
 export default function MapView() {
   const t = useTranslations("MapView");
   const locale = useLocale() as Locale;
@@ -260,11 +267,12 @@ export default function MapView() {
           topology,
           topology.objects.countries,
         ) as unknown as FeatureCollection;
-        if (maldives) {
-          collection.features = collection.features.map(f =>
-            f.properties?.name === "Maldives" ? maldives : f,
-          );
-        }
+        collection.features = collection.features.map(f => {
+          const name = f.properties?.name;
+          if (maldives && name === "Maldives") return maldives;
+          const alias = MAP_NAME_ALIASES[name];
+          return alias ? { ...f, properties: { ...f.properties, name: alias } } : f;
+        });
         setGeoData(collection);
       })
       .catch(err => console.error("Failed to fetch country TopoJSON:", err));
