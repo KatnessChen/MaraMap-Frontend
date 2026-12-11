@@ -1,7 +1,7 @@
 // zh country name (same as country_translations.zh / fb_posts.metadata.country)
 // -> ISO 3166-1 alpha-2 code. Add a new entry here whenever a new country is
 // added to the backend's country_translations table — flags aren't derived
-// automatically, an unmapped country just shows no flag (see getCountryFlag).
+// automatically, an unmapped country just shows no flag (see getCountryIso2).
 const COUNTRY_ISO2: Record<string, string> = {
   "台灣": "TW", "中國": "CN", "香港": "HK", "澳門": "MO", "泰國": "TH",
   "馬來西亞": "MY", "新加坡": "SG", "挪威": "NO", "葡萄牙": "PT", "格陵蘭": "GL",
@@ -19,18 +19,12 @@ const COUNTRY_ISO2: Record<string, string> = {
   "愛沙尼亞": "EE", "羅馬尼亞": "RO", "保加利亞": "BG", "塞爾維亞": "RS",
   "哥倫比亞": "CO", "厄瓜多": "EC", "斐濟": "FJ", "埃及": "EG", "肯亞": "KE",
   "衣索比亞": "ET", "坦尚尼亞": "TZ", "約旦": "JO",
+  "馬爾地夫": "MV",
 };
 
-function flagEmojiFromIso2(code: string): string {
-  return String.fromCodePoint(
-    ...code.toUpperCase().split("").map(c => 0x1f1e6 + c.charCodeAt(0) - 65),
-  );
-}
-
-/** Flag emoji for a zh country name; "" if unknown (never throws — same
- *  graceful-fallback contract as the backend's raceEn()/mountainEn()). */
-export function getCountryFlag(zh: string | null | undefined): string {
+/** Lowercase ISO2 for a zh country name, as used in flag-icons' `fi-{code}`
+ *  class; "" if unknown (never throws). */
+export function getCountryIso2(zh: string | null | undefined): string {
   if (!zh) return "";
-  const code = COUNTRY_ISO2[zh.trim()];
-  return code ? flagEmojiFromIso2(code) : "";
+  return COUNTRY_ISO2[zh.trim()]?.toLowerCase() ?? "";
 }

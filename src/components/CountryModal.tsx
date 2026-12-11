@@ -7,7 +7,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { getApiBase } from "@/utils/apiBase";
 import { formatCityName } from "@/utils/formatLocation";
 import { translateDistanceType, translatePairedName, type Locale } from "@/utils/taxonomyTranslations";
-import { getCountryFlag } from "@/utils/countryFlag";
+import CountryFlag from "@/components/CountryFlag";
 
 interface Participant {
   name: string;
@@ -76,8 +76,6 @@ export default function CountryModal({ country, countryEn, onClose }: CountryMod
     return () => window.removeEventListener("keydown", handler);
   }, [onClose]);
 
-  const flag = getCountryFlag(country);
-
   return (
     <div className="fixed inset-0 z-[2000]">
       {/* Backdrop — 固定不動，點擊關閉 */}
@@ -96,7 +94,7 @@ export default function CountryModal({ country, countryEn, onClose }: CountryMod
         <div className="flex items-start justify-between px-6 py-6 border-b-2 border-line shadow-[0_4px_24px_rgba(0,0,0,0.08)]">
           <div>
             <h2 className="font-serif font-black text-3xl text-ink drop-shadow-sm">
-              {flag && <span className="mr-[10px]">{flag}</span>}
+              <CountryFlag country={country} className="mr-[10px]" />
               {translatePairedName(country, countryEn, locale)}
             </h2>
             {!isLoading && (
