@@ -116,6 +116,7 @@ export default function LeafletMap({ points, geoData, visitedCountries, locale, 
         <GeoJSON
           key={`geojson-${[...visitedCountries.entries()].sort().join(',')}`}
           data={geoData}
+          attribution='Maldives: <a href="https://www.geoboundaries.org">geoBoundaries</a> (CC BY 4.0)'
           style={geoStyle}
           onEachFeature={onEachCountry}
         />

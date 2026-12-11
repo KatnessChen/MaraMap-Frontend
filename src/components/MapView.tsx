@@ -4,7 +4,7 @@ import { useEffect, useState, useMemo, useCallback } from "react";
 import dynamic from "next/dynamic";
 import { feature } from "topojson-client";
 import type { Topology } from "topojson-specification";
-import type { FeatureCollection } from "geojson";
+import type { Feature, FeatureCollection } from "geojson";
 import { ChevronLeft, History, List as ListIcon, Map as MapIcon } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
@@ -249,13 +249,22 @@ export default function MapView() {
     // for a choropleth that never needs full 1:10m coastline precision.
     // `feature()` expands it back into a GeoJSON FeatureCollection at runtime,
     // which is all react-leaflet's <GeoJSON> understands.
-    fetch("/countries.topo.json")
-      .then(res => res.json())
-      .then((topology: Topology) => {
+    // The shared file draws Maldives as a single 4-point triangle, so its
+    // atolls come from their own file; the triangle stays if that one fails.
+    Promise.all([
+      fetch("/countries.topo.json").then(res => res.json()),
+      fetch("/maldives.geo.json").then(res => res.json()).catch(() => null),
+    ])
+      .then(([topology, maldives]: [Topology, Feature | null]) => {
         const collection = feature(
           topology,
           topology.objects.countries,
         ) as unknown as FeatureCollection;
+        if (maldives) {
+          collection.features = collection.features.map(f =>
+            f.properties?.name === "Maldives" ? maldives : f,
+          );
+        }
         setGeoData(collection);
       })
       .catch(err => console.error("Failed to fetch country TopoJSON:", err));

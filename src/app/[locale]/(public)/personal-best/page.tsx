@@ -6,7 +6,7 @@ import { Trophy, ArrowLeft } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { getApiBase } from "@/utils/apiBase";
 import { translateDistanceType, translatePairedName, type Locale } from "@/utils/taxonomyTranslations";
-import { getCountryFlag } from "@/utils/countryFlag";
+import CountryFlag from "@/components/CountryFlag";
 
 const API_URL = getApiBase();
 
@@ -200,7 +200,6 @@ function RecordSection({ bucket, rec }: { bucket: string; rec: RecordBucket }) {
         {rows.map((m, i) => {
           const isCurrent = i === 0;
           const isFirst = m.delta === null;
-          const countryFlag = m.country ? getCountryFlag(m.country) : "";
           return (
             <li key={m.postId + m.date}>
               <Link
@@ -232,7 +231,7 @@ function RecordSection({ bucket, rec }: { bucket: string; rec: RecordBucket }) {
                     {m.country && (
                       <>
                         {" · "}
-                        {countryFlag && <span className="mr-[10px]">{countryFlag}</span>}
+                        <CountryFlag country={m.country} className="mr-[10px]" />
                         {translatePairedName(m.country, m.countryEn, locale)}
                       </>
                     )}

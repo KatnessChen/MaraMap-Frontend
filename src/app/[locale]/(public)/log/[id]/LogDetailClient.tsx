@@ -12,7 +12,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { getApiBase } from "@/utils/apiBase";
 import { formatCityName } from "@/utils/formatLocation";
 import { translateTaxonomyLabel, translateDistanceType, translatePairedName, type Locale } from "@/utils/taxonomyTranslations";
-import { getCountryFlag } from "@/utils/countryFlag";
+import CountryFlag from "@/components/CountryFlag";
 import { isBotUserAgent } from "@/utils/isBotUserAgent";
 import { getThumbnailUrl, getResizedImageUrl } from "@/utils/imageResize";
 import type { Post as PostBase } from "@/utils/postHelpers";
@@ -802,10 +802,9 @@ export default function LogDetailClient({
   // rather than leaving the article permanently blank.
   const content = isUntranslated && !translationGaveUp ? (post.content_en || "") : getDisplayContent(post, locale);
   const coords = extractCoordinates(post.media);
-  const countryFlag = post.metadata?.country ? getCountryFlag(post.metadata.country) : "";
   const locationLabel = post.metadata
     ? (post.metadata.country && post.metadata.city
-        ? <>{countryFlag && <span className="mr-[10px]">{countryFlag}</span>}{translatePairedName(post.metadata.country, post.metadata.country_en, locale)}·{translatePairedName(formatCityName(post.metadata.city, post.metadata.country), post.metadata.city_en, locale)}</>
+        ? <><CountryFlag country={post.metadata.country} className="mr-[10px]" />{translatePairedName(post.metadata.country, post.metadata.country_en, locale)}·{translatePairedName(formatCityName(post.metadata.city, post.metadata.country), post.metadata.city_en, locale)}</>
         : (translatePairedName(post.metadata.race_name || "", post.metadata.race_name_en, locale) || t("exploringTrail")))
     : null;
 
